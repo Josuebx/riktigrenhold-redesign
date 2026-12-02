@@ -1,0 +1,312 @@
+---
+import Icon from './Icon.astro';
+import { services, bransjer, omrader, contact } from '../data/site';
+interface Props { active?: 'tjenester' | 'om-oss' | 'home' }
+const { active = 'home' } = Astro.props;
+const bedrift = services.filter((s) => s.group === 'bedrift');
+const privat = services.filter((s) => s.group === 'privat');
+---
+<header class="hdr" data-hdr>
+  <div class="hdr__bar wrap">
+    <a href="/" class="hdr__logo" aria-label="Riktig Renhold – til forsiden">
+      <img src="/brand/riktig-logo-navy.png" width="158" height="43" alt="Riktig Renhold" />
+    </a>
+
+    <nav class="nav" aria-label="Hovedmeny">
+      <ul class="nav__list" data-nav>
+        <li class="nav__item has-panel" data-panel-item>
+          <a href="/tjenester/" class={`nav__link ${active === 'tjenester' ? 'is-active' : ''}`} aria-haspopup="true" aria-expanded="false" data-panel-trigger>
+            Tjenester <span class="nav__chev"><Icon name="chev" /></span>
+          </a>
+          <div class="panel panel--mega" data-panel>
+            <div class="panel__inner">
+              <div class="panel__col">
+                <p class="panel__h">Bedrift og borettslag</p>
+                <ul class="panel__grid">
+                  {bedrift.map((s) => (
+                    <li><a href={`/tjenester/#${s.id}`} class="panel__link"><span>{s.name}</span><Icon name="arrow" /></a></li>
+                  ))}
+                </ul>
+              </div>
+              <div class="panel__col panel__col--narrow">
+                <p class="panel__h">Privat</p>
+                <ul>
+                  {privat.map((s) => (
+                    <li><a href={`/tjenester/#${s.id}`} class="panel__link"><span>{s.name}</span><Icon name="arrow" /></a></li>
+                  ))}
+                </ul>
+                <a href="/tjenester/" class="tlink panel__all">Se alle tjenester <Icon name="arrow" /></a>
+              </div>
+              <figure class="panel__fig">
+                <div class="photo"><img src="/media/svc-daglig-900.webp" alt="" width="900" height="599" loading="lazy" /></div>
+                <figcaption>
+                  <strong>Lag en gratis renholdsplan</strong>
+                  Vi ser på arealene og foreslår hvor ofte og når det bør vaskes.
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+        </li>
+        <li class="nav__item has-panel" data-panel-item>
+          <button type="button" class="nav__link" aria-haspopup="true" aria-expanded="false" data-panel-trigger>
+            Bransjer <span class="nav__chev"><Icon name="chev" /></span>
+          </button>
+          <div class="panel panel--list" data-panel>
+            <ul class="panel__inner">
+              {bransjer.map((b) => <li><span class="panel__link is-inert"><span>{b}</span></span></li>)}
+            </ul>
+          </div>
+        </li>
+        <li class="nav__item has-panel" data-panel-item>
+          <button type="button" class="nav__link" aria-haspopup="true" aria-expanded="false" data-panel-trigger>
+            Områder <span class="nav__chev"><Icon name="chev" /></span>
+          </button>
+          <div class="panel panel--list" data-panel>
+            <ul class="panel__inner">
+              {omrader.map((o) => <li><span class="panel__link is-inert"><span>{o.name}<small>{o.towns}</small></span></span></li>)}
+            </ul>
+          </div>
+        </li>
+        <li class="nav__item"><a href="/om-oss/" class={`nav__link ${active === 'om-oss' ? 'is-active' : ''}`}>Om oss</a></li>
+        <li class="nav__item"><a class="nav__link">Jobb hos oss</a></li>
+        <li class="nav__item"><a class="nav__link">Kontakt</a></li>
+        <li class="nav__ind" aria-hidden="true" data-ind></li>
+      </ul>
+    </nav>
+
+    <div class="hdr__cta">
+      <a href={contact.phoneHref} class="hdr__phone"><Icon name="phone" /><span>{contact.phone}</span></a>
+      <a href="/#befaring" class="btn btn--sm">Bestill gratis befaring</a>
+      <button type="button" class="hdr__burger" aria-expanded="false" aria-controls="mnav" data-burger>
+        <span class="sr-only">Meny</span>
+        <span class="burger"><i></i><i></i></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="mnav" id="mnav" data-mnav hidden>
+    <div class="mnav__body">
+      <details class="mnav__group">
+        <summary>Tjenester <Icon name="plus" /></summary>
+        <ul>
+          <li><a href="/tjenester/" class="mnav__strong">Alle tjenester</a></li>
+          {services.map((s) => <li><a href={`/tjenester/#${s.id}`}>{s.name}</a></li>)}
+        </ul>
+      </details>
+      <details class="mnav__group">
+        <summary>Bransjer <Icon name="plus" /></summary>
+        <ul>{bransjer.map((b) => <li><span>{b}</span></li>)}</ul>
+      </details>
+      <details class="mnav__group">
+        <summary>Områder <Icon name="plus" /></summary>
+        <ul>{omrader.map((o) => <li><span>{o.name}</span></li>)}</ul>
+      </details>
+      <a href="/om-oss/" class="mnav__item">Om oss</a>
+      <span class="mnav__item">Jobb hos oss</span>
+      <span class="mnav__item">Kontakt</span>
+    </div>
+    <div class="mnav__foot">
+      <a href="/#befaring" class="btn" data-mnav-close>Bestill gratis befaring</a>
+      <a href={contact.phoneHref} class="btn btn--ghost"><Icon name="phone" /> Ring {contact.phone}</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .hdr {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(255,255,255,.96);
+    backdrop-filter: saturate(1.4) blur(10px);
+    -webkit-backdrop-filter: saturate(1.4) blur(10px);
+    border-bottom: 1px solid transparent;
+    transition: transform .45s var(--ease), border-color var(--dur-md) var(--ease);
+  }
+  .hdr.is-scrolled { border-bottom-color: var(--rule); }
+  .hdr.is-hidden { transform: translateY(-100%); }
+  .hdr__bar { display: flex; align-items: center; gap: 28px; height: var(--header-h); }
+  .hdr__logo { flex: none; display: block; }
+  .hdr__logo img { width: 148px; height: auto; }
+
+  .nav { flex: 1; display: flex; justify-content: center; }
+  .nav__list { position: relative; display: flex; align-items: center; gap: 2px; }
+  .nav__link {
+    position: relative; display: inline-flex; align-items: center; gap: 4px;
+    height: 44px; padding: 0 12px;
+    font-size: 1rem; font-weight: 500; color: var(--navy);
+    text-decoration: none; background: none; border: 0; cursor: pointer;
+    transition: color var(--dur-md) var(--ease);
+  }
+  a.nav__link:not([href]) { cursor: default; }
+  .nav__chev { display: inline-grid; width: 16px; height: 16px; transition: transform var(--dur-md) var(--ease); }
+  .nav__chev :global(svg) { width: 16px; height: 16px; }
+  .nav__item.is-open .nav__chev { transform: rotate(180deg); }
+  .nav__link.is-active { color: var(--blue); }
+  .nav__ind {
+    position: absolute; left: 0; bottom: 2px; height: 2px; width: 0;
+    background: var(--green); border-radius: 2px; pointer-events: none;
+    opacity: 0;
+    transition: transform .4s var(--ease), width .4s var(--ease), opacity var(--dur-md) var(--ease);
+  }
+
+  /* Panels */
+  .nav__item { position: static; }
+  .panel {
+    position: absolute; top: calc(100% + 14px);
+    background: #fff; border: 1px solid var(--rule); border-radius: var(--r-md);
+    box-shadow: 0 24px 48px -24px rgba(11,43,76,.28);
+    opacity: 0; visibility: hidden; transform: translateY(-8px);
+    transition: opacity var(--dur-md) var(--ease), transform var(--dur-md) var(--ease), visibility 0s linear var(--dur-md);
+  }
+  .panel::before { content: ''; position: absolute; left: 0; right: 0; top: -16px; height: 16px; }
+  .nav__item.is-open .panel { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .panel--mega { left: 50%; width: min(1080px, 94vw); margin-left: calc(min(1080px, 94vw) / -2); }
+  .panel--mega .panel__inner { display: grid; grid-template-columns: 2.1fr 0.8fr 1fr; gap: 28px; padding: 28px; }
+  .panel--list { min-width: 340px; }
+  .panel--list .panel__inner { padding: 12px; }
+  .panel__h { font-size: var(--fs-micro); letter-spacing: .12em; text-transform: uppercase; color: var(--blue); font-weight: 500; margin: 4px 0 10px 12px; }
+  .panel__grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; }
+  .panel__link {
+    white-space: nowrap;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 9px 12px; border-radius: var(--r-sm);
+    color: var(--navy); text-decoration: none; font-weight: 500;
+    transition: background var(--dur-sm) var(--ease), color var(--dur-sm) var(--ease), padding var(--dur-md) var(--ease);
+  }
+  .panel__link :global(svg) { width: 16px; height: 16px; opacity: 0; transform: translateX(-6px); transition: all var(--dur-md) var(--ease); color: var(--green); }
+  a.panel__link:hover { background: var(--mist); padding-left: 16px; }
+  a.panel__link:hover :global(svg) { opacity: 1; transform: none; }
+  .panel__link.is-inert { white-space: normal; cursor: default; flex-direction: column; align-items: flex-start; }
+  .panel__link.is-inert:hover { background: var(--mist-2); }
+  .panel__link small { display: block; font-weight: 400; font-size: var(--fs-micro); color: var(--ink-soft); line-height: 1.4; }
+  .panel__all { margin: 18px 0 0 12px; font-size: var(--fs-small); }
+  .panel__fig { margin: 0; }
+  .panel__fig .photo { aspect-ratio: 3 / 2; }
+  .panel__fig figcaption { margin-top: 12px; font-size: var(--fs-small); line-height: 1.5; }
+  .panel__fig strong { display: block; color: var(--navy); font-weight: 600; }
+
+  .hdr__cta { display: flex; align-items: center; gap: 18px; flex: none; }
+  .hdr__phone {
+    display: inline-flex; align-items: center; gap: 8px; color: var(--navy);
+    text-decoration: none; font-weight: 600; font-variant-numeric: tabular-nums;
+    transition: color var(--dur-md) var(--ease);
+  }
+  .hdr__phone :global(svg) { width: 18px; height: 18px; color: var(--green); }
+  .hdr__phone:hover { color: var(--blue); }
+
+  .hdr__burger { display: none; width: 44px; height: 44px; border: 1px solid var(--rule); border-radius: var(--r-sm); background: #fff; cursor: pointer; }
+  .burger { position: relative; display: block; width: 18px; height: 10px; margin: 0 auto; }
+  .burger i { position: absolute; left: 0; width: 100%; height: 1.5px; background: var(--navy); transition: transform var(--dur-md) var(--ease), top var(--dur-md) var(--ease); }
+  .burger i:first-child { top: 0; } .burger i:last-child { top: 8.5px; }
+  [aria-expanded="true"] .burger i:first-child { top: 4.25px; transform: rotate(45deg); }
+  [aria-expanded="true"] .burger i:last-child { top: 4.25px; transform: rotate(-45deg); }
+
+  /* Mobile nav */
+  .mnav {
+    position: fixed; inset: var(--header-h) 0 0 0; background: #fff; z-index: 99;
+    display: flex; flex-direction: column; overflow-y: auto;
+    border-top: 1px solid var(--rule);
+    animation: mnav-in .35s var(--ease);
+  }
+  .mnav[hidden] { display: none; }
+  @keyframes mnav-in { from { opacity: 0; transform: translateY(-10px); } }
+  .mnav__body { padding: 8px var(--pad-x) 24px; flex: 1; }
+  .mnav__group, .mnav__item { border-bottom: 1px solid var(--rule); }
+  .mnav__group summary, .mnav__item {
+    display: flex; align-items: center; justify-content: space-between;
+    min-height: 60px; font-size: 1.25rem; font-weight: 500; color: var(--navy);
+    list-style: none; cursor: pointer; text-decoration: none;
+  }
+  span.mnav__item { cursor: default; }
+  .mnav__group summary::-webkit-details-marker { display: none; }
+  .mnav__group summary :global(svg) { width: 20px; height: 20px; color: var(--green); transition: transform var(--dur-md) var(--ease); }
+  .mnav__group[open] summary :global(svg) { transform: rotate(45deg); }
+  .mnav__group ul { padding: 0 0 16px; }
+  .mnav__group li a, .mnav__group li span { display: block; padding: 8px 0; color: var(--ink-soft); text-decoration: none; }
+  .mnav__group li a { color: var(--navy); }
+  .mnav__strong { font-weight: 600; }
+  .mnav__foot { display: grid; gap: 10px; padding: 16px var(--pad-x) 28px; border-top: 1px solid var(--rule); background: var(--mist-2); }
+  .mnav__foot :global(svg) { width: 18px; height: 18px; }
+
+  @media (max-width: 1180px) {
+    .hdr__phone span { display: none; }
+    .nav__link { padding: 0 9px; }
+  }
+  @media (max-width: 1024px) {
+    .nav, .hdr__cta > .btn { display: none; }
+    .hdr__bar { justify-content: space-between; }
+    .hdr__burger { display: block; }
+    .hdr__phone { width: 44px; height: 44px; justify-content: center; border: 1px solid var(--rule); border-radius: var(--r-sm); }
+    .hdr__cta { gap: 8px; }
+  }
+</style>
+
+<script>
+  const hdr = document.querySelector<HTMLElement>('[data-hdr]')!;
+  // Hide on scroll down, reveal on scroll up
+  let lastY = window.scrollY;
+  let ticking = false;
+  const onScroll = () => {
+    const y = window.scrollY;
+    hdr.classList.toggle('is-scrolled', y > 8);
+    const menuOpen = document.body.classList.contains('mnav-open') || hdr.querySelector('.nav__item.is-open');
+    if (!menuOpen) hdr.classList.toggle('is-hidden', y > 320 && y > lastY + 4);
+    if (y < lastY - 4) hdr.classList.remove('is-hidden');
+    lastY = y; ticking = false;
+  };
+  window.addEventListener('scroll', () => { if (!ticking) { requestAnimationFrame(onScroll); ticking = true; } }, { passive: true });
+
+  // Sliding indicator
+  const list = hdr.querySelector<HTMLElement>('[data-nav]');
+  const ind = hdr.querySelector<HTMLElement>('[data-ind]');
+  if (list && ind) {
+    const links = [...list.querySelectorAll<HTMLElement>('.nav__link')];
+    const active = list.querySelector<HTMLElement>('.nav__link.is-active');
+    const moveTo = (el: HTMLElement | null) => {
+      if (!el) { ind.style.opacity = '0'; return; }
+      const lr = list.getBoundingClientRect(); const r = el.getBoundingClientRect();
+      ind.style.width = `${r.width - 24}px`;
+      ind.style.transform = `translateX(${r.left - lr.left + 12}px)`;
+      ind.style.opacity = '1';
+    };
+    links.forEach((l) => {
+      l.addEventListener('mouseenter', () => moveTo(l));
+      l.addEventListener('focus', () => moveTo(l));
+    });
+    list.addEventListener('mouseleave', () => moveTo(active));
+    window.addEventListener('resize', () => moveTo(active));
+    document.fonts?.ready.then(() => moveTo(active));
+  }
+
+  // Dropdown panels (hover with intent + click/keyboard)
+  const items = [...hdr.querySelectorAll<HTMLElement>('[data-panel-item]')];
+  const closeAll = (except?: HTMLElement) => items.forEach((it) => {
+    if (it === except) return;
+    it.classList.remove('is-open');
+    it.querySelector('[data-panel-trigger]')?.setAttribute('aria-expanded', 'false');
+  });
+  items.forEach((it) => {
+    const trig = it.querySelector<HTMLElement>('[data-panel-trigger]')!;
+    let t: number | undefined;
+    const open = () => { closeAll(it); it.classList.add('is-open'); trig.setAttribute('aria-expanded', 'true'); };
+    const close = () => { it.classList.remove('is-open'); trig.setAttribute('aria-expanded', 'false'); };
+    it.addEventListener('mouseenter', () => { clearTimeout(t); t = window.setTimeout(open, 80); });
+    it.addEventListener('mouseleave', () => { clearTimeout(t); t = window.setTimeout(close, 160); });
+    if (trig.tagName === 'BUTTON') trig.addEventListener('click', () => (it.classList.contains('is-open') ? close() : open()));
+    trig.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') { e.preventDefault(); open(); it.querySelector<HTMLElement>('[data-panel] a')?.focus(); } });
+    it.addEventListener('focusout', (e) => { if (!it.contains(e.relatedTarget as Node)) close(); });
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll(); });
+
+  // Mobile nav
+  const burger = hdr.querySelector<HTMLButtonElement>('[data-burger]')!;
+  const mnav = hdr.querySelector<HTMLElement>('[data-mnav]')!;
+  const setM = (open: boolean) => {
+    burger.setAttribute('aria-expanded', String(open));
+    mnav.hidden = !open;
+    document.body.classList.toggle('mnav-open', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+  };
+  burger.addEventListener('click', () => setM(mnav.hidden));
+  mnav.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setM(false)));
+  window.addEventListener('resize', () => { if (window.innerWidth > 1024 && !mnav.hidden) setM(false); });
+</script>

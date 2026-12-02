@@ -1,0 +1,215 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import Befaring from '../../components/Befaring.astro';
+import { services, contact } from '../../data/site';
+const counts = { alle: services.length, bedrift: services.filter((s) => s.group === 'bedrift').length, privat: services.filter((s) => s.group === 'privat').length };
+---
+<Layout
+  title="Tjenester – kontorvask, trappevask, byggvask og flyttevask | Riktig Renhold"
+  description="Alle renholdstjenester fra Riktig Renhold: kontorvask, daglig renhold, trappevask, byggvask, vindusvask, hovedrengjøring, flyttevask og mer."
+  active="tjenester"
+>
+  <section class="ph">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Brødsmuler" data-reveal><a href="/">Forside</a><span aria-hidden="true">/</span><span aria-current="page">Tjenester</span></nav>
+      <div class="ph__grid">
+        <h1 class="ph__h" data-reveal style="--i:1">Tjenester</h1>
+        <div data-reveal style="--i:2">
+          <p class="lead">Renhold for bedrifter, borettslag, barnehager og private. Fast avtale eller enkeltoppdrag – alltid med et skriftlig tilbud etter en gratis befaring.</p>
+          <div class="ph__cta">
+            <a href="#befaring" class="btn">Bestill gratis befaring <Icon name="arrow" /></a>
+            <a href={contact.phoneHref} class="tlink"><Icon name="phone" /> {contact.phone}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="fbar" data-fbar>
+    <div class="wrap fbar__in">
+      <div class="fbar__seg" role="group" aria-label="Filtrer tjenester">
+        <button type="button" aria-pressed="true" data-filter="alle">Alle <span>{counts.alle}</span></button>
+        <button type="button" aria-pressed="false" data-filter="bedrift">Bedrift og borettslag <span>{counts.bedrift}</span></button>
+        <button type="button" aria-pressed="false" data-filter="privat">Privat <span>{counts.privat}</span></button>
+        <span class="fbar__ind" aria-hidden="true"></span>
+      </div>
+      <p class="fbar__note" aria-live="polite" data-fnote>Viser {counts.alle} tjenester</p>
+    </div>
+  </div>
+
+  <section class="svcs">
+    <div class="wrap svcs__grid">
+      <aside class="toc" aria-label="Innhold">
+        <p class="toc__h">Innhold</p>
+        <ol data-toc>
+          {services.map((s, i) => (
+            <li data-group={s.group}><a href={`#${s.id}`} data-toc-link={s.id}><span>{String(i + 1).padStart(2, '0')}</span>{s.name}</a></li>
+          ))}
+        </ol>
+        <div class="toc__help">
+          <p><strong>Usikker på hva dere trenger?</strong> Vi lager en gratis renholdsplan på befaringen.</p>
+          <a href="#befaring" class="tlink">Bestill befaring <Icon name="arrow" /></a>
+        </div>
+      </aside>
+
+      <div class="svcs__list">
+        {services.map((s, i) => (
+          <article class="sv" id={s.id} data-group={s.group} data-sv aria-labelledby={`${s.id}-h`}>
+            <div class="sv__head" data-reveal>
+              <span class="sv__n">{String(i + 1).padStart(2, '0')}</span>
+              <span class="sv__grp">{s.group === 'privat' ? 'Privat' : 'Bedrift og borettslag'}</span>
+            </div>
+            <div class={`sv__body ${s.img ? '' : 'sv__body--noimg'}`}>
+              <div class="sv__text" data-reveal style="--i:1">
+                <h2 id={`${s.id}-h`}>{s.name}</h2>
+                <p class="sv__lead">{s.lead}</p>
+                <p class="sv__inc-h">{s.incLabel ?? 'Dette inngår'}</p>
+                <ul class="sv__inc">
+                  {s.includes.map((x) => <li><span class="check"><Icon name="check" /></span>{x}</li>)}
+                </ul>
+                <div class="sv__foot">
+                  <ul class="sv__aud" aria-label="Passer for">{s.audience.map((a) => <li>{a}</li>)}</ul>
+                  <a href="#befaring" class="tlink" data-pick={s.group === 'privat' ? 'Privat / flyttevask' : (s.audience[0] === 'Borettslag og sameie' ? 'Borettslag og sameie' : s.audience[0] === 'Barnehage og skole' ? 'Barnehage og skole' : 'Bedrift')}>
+                    Bestill befaring <Icon name="arrow" />
+                  </a>
+                </div>
+              </div>
+              {s.img ? (
+                <div class="photo sv__img" data-reveal style="--i:2"><img src={s.img} alt={s.imgAlt} loading="lazy" width="900" height="600" /></div>
+              ) : (
+                <div class="sv__spec" data-reveal style="--i:2">
+                  <dl>
+                    <div><dt>Avtale</dt><dd>{s.group === 'privat' ? 'Engangsoppdrag' : 'Fast avtale eller engangsoppdrag'}</dd></div>
+                    <div><dt>Tilbud</dt><dd>Skriftlig, etter gratis befaring</dd></div>
+                    <div><dt>Område</dt><dd>Oslo, Akershus, Buskerud, Vestfold og Østfold</dd></div>
+                  </dl>
+                </div>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Befaring num="" />
+</Layout>
+
+<style>
+  .ph { padding: clamp(40px, 6vw, 88px) 0 clamp(40px, 5vw, 72px); }
+  .crumbs { display: flex; gap: 10px; font-size: var(--fs-small); }
+  .crumbs a { color: var(--ink-soft); text-decoration: none; } .crumbs a:hover { color: var(--blue); }
+  .crumbs [aria-current] { color: var(--navy); font-weight: 500; }
+  .ph__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: end; margin-top: 28px; }
+  .ph__h { font-size: clamp(3.25rem, 1.6rem + 6vw, 7rem); line-height: .95; letter-spacing: -.04em; }
+  .ph__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; margin-top: 28px; }
+  .ph__cta .tlink :global(svg) { color: var(--green); }
+
+  .fbar { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.96); backdrop-filter: blur(8px); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); transition: top .45s var(--ease); }
+  :global(.hdr:not(.is-hidden) ~ main .fbar) { top: var(--header-h); }
+  .fbar__in { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; }
+  .fbar__seg { position: relative; display: flex; gap: 4px; padding: 4px; background: var(--mist); border-radius: 999px; overflow-x: auto; scrollbar-width: none; }
+  .fbar__seg button { position: relative; z-index: 1; border: 0; background: none; cursor: pointer; height: 40px; padding: 0 16px; border-radius: 999px; white-space: nowrap; font-size: var(--fs-small); font-weight: 500; color: var(--navy); transition: color var(--dur-md) var(--ease); }
+  .fbar__seg button span { margin-left: 6px; font-size: var(--fs-micro); opacity: .7; font-variant-numeric: tabular-nums; }
+  .fbar__seg button[aria-pressed="true"] { color: #fff; }
+  .fbar__ind { position: absolute; top: 4px; left: 0; height: 40px; border-radius: 999px; background: var(--navy); transition: transform .45s var(--ease), width .45s var(--ease); }
+  .fbar__note { font-size: var(--fs-small); white-space: nowrap; }
+
+  .svcs { padding: clamp(48px, 6vw, 88px) 0 clamp(80px, 10vw, 144px); }
+  .svcs__grid { display: grid; grid-template-columns: 260px 1fr; gap: clamp(40px, 6vw, 96px); align-items: start; }
+  .toc { position: sticky; top: calc(var(--header-h) + 68px + 32px); }
+  .toc__h { font-size: var(--fs-micro); letter-spacing: .14em; text-transform: uppercase; color: var(--blue); font-weight: 500; margin-bottom: 12px; }
+  .toc ol { list-style: none; padding: 0; margin: 0; border-left: 1px solid var(--rule); }
+  .toc li[hidden] { display: none; }
+  .toc a { position: relative; display: flex; gap: 12px; padding: 7px 0 7px 18px; color: var(--ink-soft); text-decoration: none; font-size: var(--fs-small); transition: color var(--dur-md) var(--ease), padding var(--dur-md) var(--ease); }
+  .toc a span { font-variant-numeric: tabular-nums; opacity: .6; }
+  .toc a::before { content: ''; position: absolute; left: -1px; top: 6px; bottom: 6px; width: 2px; background: var(--green); transform: scaleY(0); transition: transform var(--dur-md) var(--ease); }
+  .toc a:hover { color: var(--navy); padding-left: 22px; }
+  .toc a.is-cur { color: var(--navy); font-weight: 600; }
+  .toc a.is-cur::before { transform: none; }
+  .toc__help { margin-top: 32px; padding: 20px; background: var(--mist); border-radius: var(--r-md); font-size: var(--fs-small); }
+  .toc__help strong { display: block; color: var(--navy); font-weight: 600; }
+  .toc__help .tlink { margin-top: 12px; font-size: var(--fs-small); }
+
+  .sv { padding: 0 0 clamp(56px, 6vw, 88px); margin-bottom: clamp(56px, 6vw, 88px); border-bottom: 1px solid var(--rule); scroll-margin-top: calc(var(--header-h) + 68px + 24px); }
+  .sv:last-child { border-bottom: 0; margin-bottom: 0; }
+  .sv[hidden] { display: none; }
+  .sv.is-entering { animation: sv-in .5s var(--ease); }
+  @keyframes sv-in { from { opacity: 0; transform: translateY(10px); } }
+  .sv__head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; margin-bottom: 28px; border-bottom: 1px solid var(--navy); font-size: var(--fs-small); }
+  .sv__n { color: var(--navy); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .sv__grp { color: var(--blue); letter-spacing: .1em; text-transform: uppercase; font-size: var(--fs-micro); }
+  .sv__body { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: clamp(28px, 4vw, 56px); align-items: start; }
+  .sv h2 { font-size: clamp(1.875rem, 1.3rem + 1.6vw, 2.75rem); }
+  .sv__lead { margin-top: 14px; font-size: 1.125rem; line-height: 1.6; }
+  .sv__inc-h { margin: 28px 0 10px; color: var(--navy); font-weight: 600; }
+  .sv__inc li { display: flex; gap: 12px; align-items: flex-start; padding: 7px 0; color: var(--ink); }
+  .sv__inc .check { width: 20px; height: 20px; margin-top: 3px; } .sv__inc .check :global(svg) { width: 11px; height: 11px; }
+  .sv__foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--rule); }
+  .sv__aud { display: flex; gap: 6px; flex-wrap: wrap; }
+  .sv__aud li { font-size: var(--fs-micro); padding: 4px 10px; border-radius: 999px; background: var(--mist); color: var(--navy); font-weight: 500; }
+  .sv__img { aspect-ratio: 4 / 5; position: sticky; top: calc(var(--header-h) + 68px + 32px); }
+  .sv__img img { transition: transform 1.2s var(--ease); }
+  .sv:hover .sv__img img { transform: scale(1.025); }
+  .sv__spec { background: var(--mist); border-radius: var(--r-md); padding: 28px; }
+  .sv__spec div { padding: 14px 0; border-bottom: 1px solid var(--rule); }
+  .sv__spec div:last-child { border-bottom: 0; }
+  .sv__spec dt { font-size: var(--fs-micro); letter-spacing: .1em; text-transform: uppercase; color: var(--blue); }
+  .sv__spec dd { margin: 4px 0 0; color: var(--navy); font-weight: 500; }
+
+  @media (max-width: 1024px) {
+    .ph__grid { grid-template-columns: 1fr; gap: 20px; }
+    .svcs__grid { grid-template-columns: 1fr; }
+    .toc { display: none; }
+    .fbar__note { display: none; }
+  }
+  @media (max-width: 760px) {
+    .sv__body { grid-template-columns: 1fr; }
+    .sv__img { position: static; aspect-ratio: 3 / 2; order: -1; }
+  }
+</style>
+
+<script>
+  // Filter
+  const btns = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const ind = document.querySelector<HTMLElement>('.fbar__ind')!;
+  const svs = [...document.querySelectorAll<HTMLElement>('[data-sv]')];
+  const tocItems = [...document.querySelectorAll<HTMLElement>('[data-toc] li')];
+  const note = document.querySelector<HTMLElement>('[data-fnote]')!;
+  const place = (b: HTMLElement) => { ind.style.width = `${b.offsetWidth}px`; ind.style.transform = `translateX(${b.offsetLeft}px)`; };
+  const apply = (f: string) => {
+    let n = 0;
+    svs.forEach((s) => {
+      const show = f === 'alle' || s.dataset.group === f;
+      if (show && s.hidden) { s.classList.remove('is-entering'); void s.offsetWidth; s.classList.add('is-entering'); }
+      s.hidden = !show; if (show) n++;
+    });
+    tocItems.forEach((li) => (li.hidden = !(f === 'alle' || li.dataset.group === f)));
+    note.textContent = `Viser ${n} ${n === 1 ? 'tjeneste' : 'tjenester'}`;
+  };
+  btns.forEach((b) => b.addEventListener('click', () => {
+    btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    place(b); apply(b.dataset.filter!);
+    const top = document.querySelector<HTMLElement>('.svcs')!.getBoundingClientRect().top + scrollY - 160;
+    if (scrollY > top) scrollTo({ top, behavior: 'smooth' });
+  }));
+  const init = () => place(btns.find((b) => b.getAttribute('aria-pressed') === 'true')!);
+  init(); document.fonts?.ready.then(init); addEventListener('resize', init);
+
+  // If arriving on a hash, make sure the target is visible
+  const hash = location.hash.slice(1);
+  if (hash) { const t = document.getElementById(hash); if (t) t.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('is-in')); }
+
+  // Scrollspy
+  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')].map((a) => [a.dataset.tocLink!, a]));
+  const spy = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { links.forEach((a) => a.classList.remove('is-cur')); links.get(e.target.id)?.classList.add('is-cur'); }
+  }), { rootMargin: '-35% 0px -60% 0px' });
+  svs.forEach((s) => spy.observe(s));
+
+  // Pre-select type in the form from a service CTA
+  document.querySelectorAll<HTMLElement>('[data-pick]').forEach((a) => a.addEventListener('click', () => {
+    const v = a.dataset.pick; const r = document.querySelector<HTMLInputElement>(`input[name="type"][value="${v}"]`); if (r) r.checked = true;
+  }));
+</script>

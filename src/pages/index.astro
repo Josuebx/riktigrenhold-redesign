@@ -1,0 +1,580 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import Befaring from '../components/Befaring.astro';
+import { services, omrader, contact } from '../data/site';
+
+const byId = (id: string) => services.find((s) => s.id === id)!;
+const featured = ['kontorvask', 'daglig-renhold', 'trappevask', 'byggvask', 'vindusvask'].map(byId);
+const also = ['barnehagevask', 'hovedrengjoring', 'skuring-og-boning', 'brakkevask'].map(byId);
+
+const short: Record<string, string> = {
+  kontorvask: 'Renhold av kontorer, møterom, kjøkken og toaletter.',
+  'daglig-renhold': 'Fast renhold etter avtale, for bedrifter som vil ha det rent hver dag.',
+  trappevask: 'Trapper, inngangsparti og fellesarealer i borettslag og sameier.',
+  byggvask: 'Byggvask før overtakelse og renhold av brakkerigger.',
+  vindusvask: 'Vinduer og glassflater, også i høyden.',
+};
+
+const audiences = [
+  { id: 'bedrift', label: 'Bedrift', text: 'Fast renhold på avtale, og større jobber som byggvask.', items: ['kontorvask', 'daglig-renhold', 'hovedrengjoring', 'vindusvask', 'byggvask', 'skuring-og-boning'], cta: 'Bestill gratis befaring' },
+  { id: 'borettslag', label: 'Borettslag', text: 'Fast trappevask eller engangsoppdrag. Styret får ett skriftlig tilbud.', items: ['trappevask', 'vindusvask', 'skuring-og-boning', 'hovedrengjoring'], cta: 'Bestill gratis befaring' },
+  { id: 'barnehage', label: 'Barnehage og skole', text: 'Renholdsplan som følger hverdagen, feriene og hygienerutinene.', items: ['barnehagevask', 'daglig-renhold', 'hovedrengjoring', 'skuring-og-boning'], cta: 'Bestill gratis befaring' },
+  { id: 'privat', label: 'Privat', text: 'Skal du flytte eller selge boligen? Vi gjør den klar.', items: ['flyttevask', 'visningsvask'], cta: 'Bestill flyttevask' },
+];
+
+const steps = [
+  { t: 'Kontakt', d: 'Ring oss eller send skjemaet med litt om bygget og hva dere trenger.' },
+  { t: 'Befaring', d: 'Vi ser på arealene og avklarer hvor ofte, når på døgnet og hvordan vi kommer inn.' },
+  { t: 'Tilbud', d: 'Dere får et skriftlig tilbud som viser hva som inngår, hvor ofte og hva det koster.' },
+  { t: 'Oppstart', d: 'Vi setter en startdato og gjør jobben slik tilbudet beskriver.' },
+];
+---
+<Layout
+  title="Godkjent renhold for bedrifter, borettslag og barnehager | Riktig Renhold AS"
+  description="Godkjent renholdsvirksomhet med kontor i Drammen. Kontorvask, daglig renhold, trappevask, byggvask og flyttevask i Oslo, Akershus, Buskerud, Vestfold og Østfold."
+>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div class="hero__text">
+        <p class="hero__eyebrow" data-reveal><span class="check"><Icon name="check" /></span> Godkjent renholdsvirksomhet · Drammen siden 2015</p>
+        <h1 class="hero__h" data-reveal style="--i:1">Renhold som er <br class="br-d" />i orden. <span>Også på papiret.</span></h1>
+        <p class="lead hero__lead" data-reveal style="--i:2">Fast renhold for bedrifter, borettslag og barnehager i Oslo, Akershus, Buskerud, Vestfold og Østfold – med skriftlig tilbud, fast renholder og en kontaktperson som følger opp.</p>
+
+        <div class="aud" data-tabs data-reveal style="--i:3">
+          <p class="aud__q" id="aud-q">Hva trenger dere?</p>
+          <div class="aud__tabs" role="tablist" aria-labelledby="aud-q">
+            {audiences.map((a, i) => (
+              <button type="button" role="tab" id={`tab-${a.id}`} aria-controls={`pan-${a.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{a.label}</button>
+            ))}
+            <span class="aud__ind" aria-hidden="true"></span>
+          </div>
+          {audiences.map((a, i) => (
+            <div class="aud__pan" role="tabpanel" id={`pan-${a.id}`} aria-labelledby={`tab-${a.id}`} hidden={i !== 0}>
+              <p>{a.text}</p>
+              <ul class="aud__chips">
+                {a.items.map((id) => <li><a href={`/tjenester/#${id}`}>{byId(id).name}</a></li>)}
+              </ul>
+              <div class="aud__cta">
+                <a href="#befaring" class="btn">{a.cta} <Icon name="arrow" /></a>
+                <a href={contact.phoneHref} class="tlink"><Icon name="phone" /> {contact.phone}</a>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <figure class="hero__film" data-reveal style="--i:2">
+        <div class="photo hero__frame">
+          <video muted loop playsinline autoplay preload="metadata" poster="/video/riktig-hero-poster-1920.webp" data-film aria-label="Film: renholdere fra Riktig Renhold tørker av et møtebord og vasker gulvet i et kontor">
+            <source src="/video/riktig-hero-960.webm" type="video/webm" media="(max-width: 900px)" />
+            <source src="/video/riktig-hero-960.mp4" type="video/mp4" media="(max-width: 900px)" />
+            <source src="/video/riktig-hero-1920.webm" type="video/webm" />
+            <source src="/video/riktig-hero-1920.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <figcaption class="hero__cap">
+          <span>Film fra våre egne oppdrag</span>
+          <button type="button" class="film-btn" data-film-btn aria-pressed="false">
+            <span class="film-btn__i" data-ico-pause><Icon name="pause" /></span>
+            <span class="film-btn__i" data-ico-play hidden><Icon name="play" /></span>
+            <span data-film-label>Stopp filmen</span>
+          </button>
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="wrap">
+      <ul class="proof" data-reveal>
+        <li><strong data-count="2015" data-plain>2015</strong><span>Startet i Drammen</span></li>
+        <li><strong><span data-count="200">200</span>+</strong><span>Ansatte</span></li>
+        <li><strong data-count="5">5</strong><span>Fylker på Østlandet</span></li>
+        <li class="proof__ok"><span class="check"><Icon name="check" /></span><span><b>Godkjent av Arbeidstilsynet</b>Renholdsregisteret</span></li>
+        <li class="proof__ok"><span class="check"><Icon name="check" /></span><span><b>Miljøfyrtårn-sertifisert</b>Org.nr. {contact.orgnr}</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 01 SERVICES INDEX -->
+  <section class="section svc" aria-labelledby="svc-h">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <span class="label"><span class="n">01</span> Tjenester</span>
+        <div class="sec-head__row">
+          <h2 id="svc-h" class="h2">Renhold for bedrifter og borettslag</h2>
+          <p class="lead">Fast avtale eller enkeltoppdrag. Velg tjenesten for å se hva som inngår.</p>
+        </div>
+      </div>
+
+      <div class="svc__grid" data-svc>
+        <ol class="svc__list">
+          {featured.map((s, i) => (
+            <li data-reveal style={`--i:${i}`}>
+              <a href={`/tjenester/#${s.id}`} class={`svc__row ${i === 0 ? 'is-on' : ''}`} data-svc-row={i}>
+                <span class="svc__n">{String(i + 1).padStart(2, '0')}</span>
+                <span class="svc__name">{s.name}</span>
+                <span class="svc__desc">{short[s.id]}</span>
+                <span class="svc__go"><Icon name="arrow" /></span>
+                <span class="svc__thumb photo"><img src={s.img} alt="" loading="lazy" width="900" height="600" /></span>
+              </a>
+            </li>
+          ))}
+        </ol>
+        <div class="svc__stage" aria-hidden="true">
+          {featured.map((s, i) => (
+            <div class={`svc__img photo ${i === 0 ? 'is-on' : ''}`} data-svc-img={i}>
+              <img src={s.img} alt={s.imgAlt} loading="lazy" width="900" height="600" />
+            </div>
+          ))}
+          <p class="svc__cap" data-svc-cap>{featured[0].name}</p>
+        </div>
+      </div>
+
+      <div class="svc__also" data-reveal>
+        <span>Også:</span>
+        <ul>{also.map((s) => <li><a href={`/tjenester/#${s.id}`}>{s.name}</a></li>)}</ul>
+        <a href="/tjenester/" class="tlink">Se alle tjenester <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 PRIVATE -->
+  <section class="section section--tight priv" aria-labelledby="priv-h">
+    <div class="wrap priv__grid">
+      <div class="photo priv__img" data-reveal>
+        <img src="/media/gulv-1400.webp" alt="Renholder vasker gulvet i et lyst kontorlokale" loading="lazy" width="1400" height="933" />
+      </div>
+      <div class="priv__text" data-reveal style="--i:1">
+        <span class="label"><span class="n">02</span> Privat</span>
+        <h2 id="priv-h" class="h2">Skal du flytte eller selge boligen?</h2>
+        <p class="lead">Lever boligen ren til ny eier, eller gjør den klar til visning. Du får et skriftlig tilbud med pris etter en gratis befaring.</p>
+        <div class="priv__opts">
+          {[byId('flyttevask'), byId('visningsvask')].map((s) => (
+            <a href={`/tjenester/#${s.id}`} class="opt">
+              <span class="opt__top"><strong>{s.name}</strong><Icon name="arrow" /></span>
+              <span class="opt__txt">{s.includes.slice(0, 3).join(' · ')}</span>
+            </a>
+          ))}
+        </div>
+        <a href="#befaring" class="btn">Bestill flyttevask <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 ON PAPER -->
+  <section class="section section--mist paper" aria-labelledby="paper-h">
+    <div class="wrap paper__grid">
+      <div class="paper__text" data-reveal>
+        <span class="label"><span class="n">03</span> Også på papiret</span>
+        <h2 id="paper-h" class="h2">Dere vet hva dere får, før vi starter.</h2>
+        <p class="lead">Etter befaringen får dere et skriftlig tilbud. Det viser hva som inngår, hvor ofte vi vasker, når på døgnet og hva det koster. Det er det vi leverer – og det kontaktpersonen deres følger opp.</p>
+        <ul class="paper__pts">
+          <li><strong>Fast renholder</strong> som blir kjent med lokalene. En person til er lært opp og tar over ved sykdom.</li>
+          <li><strong>Fast kontaktperson</strong> som kontrollerer arbeidet minst én gang i måneden.</li>
+          <li><strong>Miljøvennlige produkter</strong> og rutiner tilpasset bygget.</li>
+        </ul>
+      </div>
+
+      <div class="doc" data-doc data-reveal style="--i:1" aria-label="Eksempel på skriftlig tilbud">
+        <div class="doc__head">
+          <img src="/brand/riktig-logo-navy.png" alt="" width="110" height="30" />
+          <span class="doc__tag">Eksempel</span>
+        </div>
+        <p class="doc__title">Tilbud · Kontorvask</p>
+        <p class="doc__sub">Kontorlokaler, 2 etasjer</p>
+        <dl class="doc__rows">
+          <div><dt>Hva inngår</dt><dd>Pulter og flater, kjøkken, toaletter, gulv, søppel og påfyll</dd></div>
+          <div><dt>Hvor ofte</dt><dd>Avtales på befaringen</dd></div>
+          <div><dt>Når</dt><dd>Utenom arbeidstid</dd></div>
+          <div><dt>Tilgang</dt><dd>Nøkkel og alarm etter faste rutiner</dd></div>
+          <div><dt>Kontroll</dt><dd>Minst én gang i måneden</dd></div>
+          <div><dt>Pris</dt><dd>Skriftlig, før oppstart</dd></div>
+        </dl>
+        <div class="doc__foot">
+          <span class="check"><Icon name="check" /></span>
+          <span>Godkjent renholdsvirksomhet · Miljøfyrtårn</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 PROCESS -->
+  <section class="section steps" aria-labelledby="steps-h">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <span class="label"><span class="n">04</span> Slik starter vi</span>
+        <div class="sec-head__row">
+          <h2 id="steps-h" class="h2">Fire steg fra første samtale til rent bygg.</h2>
+          <p class="lead">Befaringen er gratis og forplikter dere ikke til noe.</p>
+        </div>
+      </div>
+      <div class="steps__wrap" data-steps>
+      <span class="steps__line" aria-hidden="true"><i data-steps-fill></i></span>
+      <ol class="steps__list">
+        {steps.map((s, i) => (
+          <li class="step" data-step style={`--i:${i}`}>
+            <span class="step__dot" aria-hidden="true"><Icon name="check" /></span>
+            <span class="step__n">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{s.t}</h3>
+            <p>{s.d}</p>
+          </li>
+        ))}
+      </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 AREAS -->
+  <section class="section section--mist areas" aria-labelledby="areas-h">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <span class="label"><span class="n">05</span> Områder</span>
+        <div class="sec-head__row">
+          <h2 id="areas-h" class="h2">Vi dekker Oslo, Akershus, Buskerud, Vestfold og Østfold</h2>
+          <p class="lead">Kontoret ligger i Drammen. Renholderne våre jobber der dere er.</p>
+        </div>
+      </div>
+      <ul class="areas__row" data-areas>
+        {omrader.map((o, i) => (
+          <li class={`area ${o.name.startsWith('Drammen') ? 'is-on' : ''}`} tabindex="0" data-area>
+            <div class="photo area__img"><img src={o.img} alt={o.alt} loading="lazy" width="900" height="600" /></div>
+            <div class="area__txt">
+              <span class="area__n">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{o.name}</h3>
+              <p>{o.towns}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 06 PEOPLE -->
+  <section class="section people" aria-labelledby="ppl-h">
+    <div class="wrap people__grid">
+      <div class="people__text" data-reveal>
+        <span class="label"><span class="n">06</span> Folkene bak</span>
+        <h2 id="ppl-h" class="h2">Folkene bak Riktig Renhold</h2>
+        <p class="lead">Vi startet i Drammen i 2015. I dag er vi over 200 ansatte som vasker alt fra små kontorer til skoler.</p>
+        <p>Målet er enkelt: rene og trygge rom der folk trives og får gjort jobben sin. Bildene er fra våre egne oppdrag.</p>
+        <p class="people__lead"><span>Daglig leder</span> Mantas Kasperavicius</p>
+        <a href="/om-oss/" class="btn btn--ghost">Mer om oss <Icon name="arrow" /></a>
+      </div>
+      <div class="photo people__img" data-reveal style="--i:1">
+        <img src="/media/team-1400.webp" alt="Tre renholdere fra Riktig Renhold med støvkost, mopp og nal i et kontorlokale" loading="lazy" width="1400" height="933" />
+      </div>
+    </div>
+  </section>
+
+  <Befaring num="07" />
+</Layout>
+
+<style>
+  /* HERO */
+  .hero { padding: clamp(28px, 3.4vw, 52px) 0 0; }
+  .hero__grid { display: grid; grid-template-columns: 1.02fr 1fr; gap: clamp(32px, 5vw, 80px); align-items: stretch; }
+  .hero__grid > *, .svc__grid > *, .priv__grid > *, .paper__grid > *, .people__grid > * { min-width: 0; }
+  .hero__eyebrow { display: inline-flex; align-items: flex-start; gap: 10px; font-size: var(--fs-small); color: var(--navy); font-weight: 500; }
+  .hero__eyebrow .check { width: 20px; height: 20px; }
+  .hero__h { font-size: var(--fs-display); line-height: 1.02; letter-spacing: -0.03em; margin: 18px 0 20px; font-weight: 500; text-wrap: balance; }
+  .hero__h span { display: block; color: var(--blue); }
+  .hero__lead { max-width: 52ch; }
+
+  .aud { margin-top: 28px; border-top: 1px solid var(--rule); padding-top: 20px; }
+  .aud__q { font-size: var(--fs-micro); letter-spacing: .14em; text-transform: uppercase; color: var(--blue); font-weight: 500; margin-bottom: 12px; }
+  .aud__tabs { position: relative; display: flex; gap: 4px; padding: 4px; background: var(--mist); border-radius: 999px; width: max-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .aud__tabs::-webkit-scrollbar { display: none; }
+  .aud__tabs button {
+    position: relative; z-index: 1; border: 0; background: none; cursor: pointer;
+    height: 42px; padding: 0 18px; border-radius: 999px; white-space: nowrap;
+    font-size: var(--fs-small); font-weight: 500; color: var(--navy);
+    transition: color var(--dur-md) var(--ease);
+  }
+  .aud__tabs button[aria-selected="true"] { color: #fff; }
+  .aud__ind { position: absolute; z-index: 0; top: 4px; left: 0; height: 42px; border-radius: 999px; background: var(--navy); transition: transform .45s var(--ease), width .45s var(--ease); }
+  .aud__pan { padding-top: 20px; animation: pan .45s var(--ease); }
+  .aud__pan[hidden] { display: none; }
+  @keyframes pan { from { opacity: 0; transform: translateY(6px); } }
+  .aud__pan > p { color: var(--ink-soft); }
+  .aud__chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 22px; }
+  .aud__chips a {
+    display: inline-flex; align-items: center; min-height: 38px; padding: 0 14px;
+    border: 1px solid var(--rule); border-radius: var(--r-sm); text-decoration: none;
+    color: var(--navy); font-weight: 500; font-size: var(--fs-small);
+    transition: border-color var(--dur-md) var(--ease), background var(--dur-md) var(--ease), color var(--dur-md) var(--ease);
+  }
+  .aud__chips a:hover { border-color: var(--navy); background: var(--navy); color: #fff; }
+  .aud__cta { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .aud__cta .tlink :global(svg) { color: var(--green); }
+
+  .hero__film { margin: 0; display: flex; flex-direction: column; min-height: 100%; }
+  .hero__frame { flex: 1; min-height: 520px; }
+  .hero__frame video { position: absolute; inset: 0; }
+  .hero__cap { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-top: 14px; font-size: var(--fs-small); }
+  .film-btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border: 1px solid var(--rule); border-radius: 999px; background: #fff; color: var(--navy); font-weight: 500; font-size: var(--fs-micro); cursor: pointer; transition: border-color var(--dur-md) var(--ease), background var(--dur-md) var(--ease); }
+  .film-btn:hover { border-color: var(--navy); }
+  .film-btn__i { display: inline-grid; } .film-btn__i[hidden] { display: none; }
+  .film-btn :global(svg) { width: 14px; height: 14px; }
+
+  .proof { display: grid; grid-template-columns: repeat(3, auto) repeat(2, 1.3fr); margin-top: clamp(40px, 5vw, 64px); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .proof li { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 24px 28px; border-left: 1px solid var(--rule); }
+  .proof li:first-child { border-left: 0; padding-left: 0; }
+  .proof strong { font-size: clamp(1.75rem, 1.3rem + 1.2vw, 2.5rem); font-weight: 500; color: var(--navy); letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .proof li > span { font-size: var(--fs-small); }
+  .proof__ok { flex-direction: row !important; align-items: center; gap: 14px !important; justify-content: flex-start !important; }
+  .proof__ok span:last-child { font-size: var(--fs-small); line-height: 1.4; }
+  .proof__ok b { display: block; color: var(--navy); font-weight: 600; font-size: 1rem; }
+
+  /* Section head */
+  .sec-head { margin-bottom: clamp(40px, 5vw, 72px); }
+  .sec-head__row { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: end; margin-top: 18px; }
+  .sec-head__row .lead { max-width: 44ch; justify-self: end; }
+
+  /* SERVICES INDEX */
+  .svc__grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: clamp(32px, 5vw, 80px); align-items: start; }
+  .svc__list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--rule); }
+  .svc__list li { border-bottom: 1px solid var(--rule); }
+  .svc__row {
+    position: relative; display: grid; grid-template-columns: 56px 1fr 40px; grid-template-rows: auto auto; column-gap: 16px;
+    padding: 26px 0; text-decoration: none; color: var(--navy);
+  }
+  .svc__row::before { content: ''; position: absolute; left: 0; bottom: -1px; height: 2px; width: 0; background: var(--green); transition: width .5s var(--ease); }
+  .svc__n { grid-row: 1 / 3; padding-top: 10px; font-size: var(--fs-small); color: var(--ink-soft); font-variant-numeric: tabular-nums; transition: color var(--dur-md) var(--ease); }
+  .svc__name { font-size: clamp(1.5rem, 1.1rem + 1.3vw, 2.25rem); font-weight: 500; letter-spacing: -.02em; line-height: 1.2; transition: color var(--dur-md) var(--ease), transform .45s var(--ease); }
+  .svc__desc { grid-column: 2; color: var(--ink-soft); max-height: 0; opacity: 0; overflow: hidden; transition: max-height .45s var(--ease), opacity .45s var(--ease), margin .45s var(--ease); }
+  .svc__go { grid-row: 1 / 3; grid-column: 3; align-self: center; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--rule); transition: all var(--dur-md) var(--ease); }
+  .svc__go :global(svg) { width: 18px; height: 18px; }
+  .svc__thumb { display: none; }
+  .svc__row.is-on::before { width: 100%; }
+  .svc__row.is-on .svc__n { color: var(--green); }
+  .svc__row.is-on .svc__name { transform: translateX(6px); }
+  .svc__row.is-on .svc__desc { max-height: 60px; opacity: 1; margin-top: 6px; }
+  .svc__row.is-on .svc__go { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .svc__row:hover .svc__name { color: var(--blue); }
+
+  .svc__stage { position: sticky; top: calc(var(--header-h) + 32px); aspect-ratio: 4 / 5; }
+  .svc__img { position: absolute; inset: 0 0 36px 0; opacity: 0; transform: scale(1.03); transition: opacity .6s var(--ease), transform 1.2s var(--ease); }
+  .svc__img.is-on { opacity: 1; transform: none; }
+  .svc__cap { position: absolute; left: 0; bottom: 0; font-size: var(--fs-small); color: var(--ink-soft); }
+
+  .svc__also { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 40px; }
+  .svc__also > span { color: var(--ink-soft); }
+  .svc__also ul { display: flex; flex-wrap: wrap; gap: 8px; }
+  .svc__also ul a { display: inline-flex; min-height: 38px; align-items: center; padding: 0 14px; border: 1px solid var(--rule); border-radius: var(--r-sm); text-decoration: none; color: var(--navy); font-weight: 500; font-size: var(--fs-small); transition: all var(--dur-md) var(--ease); }
+  .svc__also ul a:hover { border-color: var(--navy); background: var(--navy); color: #fff; }
+  .svc__also .tlink { margin-left: auto; }
+
+  /* PRIVATE */
+  .priv__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 96px); align-items: center; }
+  .priv__img { aspect-ratio: 5 / 4; }
+  .priv__text .h2 { margin: 18px 0 18px; }
+  .priv__opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 32px 0; }
+  .opt { display: block; padding: 20px; border: 1px solid var(--rule); border-radius: var(--r-md); text-decoration: none; transition: border-color var(--dur-md) var(--ease), transform var(--dur-md) var(--ease); }
+  .opt:hover { border-color: var(--navy); transform: translateY(-2px); }
+  .opt__top { display: flex; justify-content: space-between; align-items: center; color: var(--navy); }
+  .opt__top strong { font-size: 1.25rem; font-weight: 500; }
+  .opt__top :global(svg) { width: 18px; height: 18px; color: var(--green); transition: transform var(--dur-md) var(--ease); }
+  .opt:hover .opt__top :global(svg) { transform: translateX(4px); }
+  .opt__txt { display: block; margin-top: 8px; font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.5; }
+
+  /* PAPER */
+  .paper__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 6vw, 112px); align-items: center; }
+  .paper__text .h2 { margin: 18px 0; }
+  .paper__pts { margin-top: 32px; border-top: 1px solid var(--rule); }
+  .paper__pts li { padding: 16px 0; border-bottom: 1px solid var(--rule); }
+  .paper__pts strong { color: var(--navy); font-weight: 600; }
+  .doc {
+    background: #fff; border-radius: var(--r-md); padding: clamp(28px, 3.5vw, 48px);
+    border: 1px solid var(--rule);
+    box-shadow: 0 1px 0 var(--rule), 0 40px 80px -40px rgba(11,43,76,.35);
+    transform: rotate(-1.2deg); transition: transform .8s var(--ease);
+  }
+  .doc:hover { transform: rotate(0); }
+  .doc__head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 20px; border-bottom: 1px solid var(--rule); }
+  .doc__head img { width: 110px; height: auto; }
+  .doc__tag { font-size: var(--fs-micro); letter-spacing: .12em; text-transform: uppercase; color: var(--blue); border: 1px solid currentColor; padding: 3px 10px; border-radius: 999px; }
+  .doc__title { margin-top: 24px; font-size: 1.625rem; color: var(--navy); font-weight: 500; letter-spacing: -.01em; }
+  .doc__sub { font-size: var(--fs-small); }
+  .doc__rows { margin: 24px 0 0; }
+  .doc__rows div { display: grid; grid-template-columns: 120px 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px dashed var(--rule); opacity: .15; transform: translateX(-6px); transition: opacity .5s var(--ease), transform .5s var(--ease); transition-delay: calc(var(--d, 0) * 140ms + 300ms); }
+  .doc.is-in .doc__rows div { opacity: 1; transform: none; }
+  .doc__rows dt { font-size: var(--fs-small); color: var(--ink-soft); }
+  .doc__rows dd { margin: 0; color: var(--navy); font-weight: 500; }
+  .doc__foot { display: flex; align-items: center; gap: 12px; margin-top: 24px; font-size: var(--fs-small); color: var(--navy); font-weight: 500; }
+
+  /* STEPS */
+  .steps__wrap { position: relative; }
+  .steps__list { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
+  .steps__line { position: absolute; left: 0; right: 0; top: 13px; height: 1px; background: var(--rule); }
+  .steps__line i { position: absolute; inset: 0; width: 100%; background: var(--navy); transform: scaleX(var(--p, 0)); transform-origin: left; }
+  .step { position: relative; padding-right: 12px; }
+  .step__dot { position: relative; z-index: 1; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 1px solid var(--rule); color: transparent; transition: all .4s var(--ease); }
+  .step__dot :global(svg) { width: 13px; height: 13px; }
+  .step.is-done .step__dot { background: var(--green); border-color: var(--green); color: #fff; }
+  .step__n { display: block; margin-top: 28px; font-size: var(--fs-small); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .step h3 { font-size: 1.625rem; margin: 4px 0 10px; }
+
+  /* AREAS */
+  .areas__row { display: flex; gap: 12px; height: 440px; }
+  .area { flex: 1; min-width: 0; display: flex; flex-direction: column; cursor: default; outline: none; transition: flex-grow .7s var(--ease); }
+  .area.is-on { flex-grow: 2.6; }
+  .area__img { flex: 1; }
+  .area__img img { transition: transform 1.2s var(--ease); }
+  .area.is-on .area__img img { transform: scale(1.03); }
+  .area:focus-visible .area__img { outline: 2px solid var(--blue); outline-offset: 3px; }
+  .area__txt { padding-top: 16px; min-height: 104px; }
+  .area__n { font-size: var(--fs-micro); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .area h3 { font-size: 1.25rem; margin: 2px 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .area p { font-size: var(--fs-small); line-height: 1.45; opacity: 0; transition: opacity .4s var(--ease); }
+  .area.is-on p { opacity: 1; transition-delay: .2s; }
+
+  /* PEOPLE */
+  .people__grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(40px, 6vw, 96px); align-items: center; }
+  .people__text .h2 { margin: 18px 0; }
+  .people__text p + p { margin-top: 14px; }
+  .people__lead { margin: 28px 0 32px !important; padding: 16px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); color: var(--navy); font-weight: 600; }
+  .people__lead span { display: block; font-weight: 400; font-size: var(--fs-small); color: var(--ink-soft); }
+  .people__img { aspect-ratio: 3 / 2; }
+
+  @media (max-width: 1024px) {
+    .hero__grid { grid-template-columns: 1fr; }
+    .hero__frame { min-height: 0; aspect-ratio: 16 / 10; }
+    .proof { grid-template-columns: repeat(3, 1fr); }
+    .proof li:nth-child(4) { grid-column: 1 / 3; border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); }
+    .proof li:nth-child(5) { border-top: 1px solid var(--rule); grid-column: 3 / 4; }
+    .sec-head__row { grid-template-columns: 1fr; gap: 16px; }
+    .sec-head__row .lead { justify-self: start; }
+    .svc__grid { grid-template-columns: 1fr; }
+    .svc__stage { display: none; }
+    .svc__row { grid-template-columns: 40px 1fr 40px; }
+    .svc__row.is-on .svc__desc { max-height: 400px; }
+    .svc__thumb { grid-column: 2 / 4; display: block; aspect-ratio: 16 / 10; max-height: 0; opacity: 0; margin-top: 0; transition: max-height .5s var(--ease), opacity .5s var(--ease), margin .5s var(--ease); }
+    .svc__row.is-on .svc__thumb { max-height: 400px; opacity: 1; margin-top: 16px; }
+    .priv__grid, .paper__grid, .people__grid { grid-template-columns: 1fr; }
+    .doc { transform: none; }
+    .steps__list { grid-template-columns: 1fr 1fr; row-gap: 48px; }
+    .steps__line { display: none; }
+    .areas__row { height: auto; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; margin-inline: calc(var(--pad-x) * -1); padding-inline: var(--pad-x); scrollbar-width: none; }
+    .area, .area.is-on { flex: 0 0 72%; scroll-snap-align: start; }
+    .area__img { aspect-ratio: 4 / 3; flex: none; }
+    .area p { opacity: 1; }
+  }
+  @media (max-width: 620px) {
+    .br-d { display: none; }
+    .proof { grid-template-columns: repeat(3, 1fr); }
+    .proof li { padding: 18px 12px; }
+    .proof li:first-child { padding-left: 0; }
+    .proof li:nth-child(4), .proof li:nth-child(5) { grid-column: 1 / -1; border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); }
+    .priv__opts { grid-template-columns: 1fr; }
+    .steps__list { grid-template-columns: 1fr; }
+    .svc__also .tlink { margin-left: 0; }
+    .aud__cta .btn { width: 100%; }
+  }
+</style>
+
+<script>
+  // Audience tabs with sliding pill
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const ind = root.querySelector<HTMLElement>('.aud__ind')!;
+    const place = (t: HTMLElement) => { ind.style.width = `${t.offsetWidth}px`; ind.style.transform = `translateX(${t.offsetLeft}px)`; };
+    const select = (t: HTMLButtonElement, focus = false) => {
+      tabs.forEach((x) => {
+        const on = x === t;
+        x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1;
+        (document.getElementById(x.getAttribute('aria-controls')!) as HTMLElement).hidden = !on;
+      });
+      place(t); if (focus) t.focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') select(tabs[(i + 1) % tabs.length], true);
+        if (e.key === 'ArrowLeft') select(tabs[(i - 1 + tabs.length) % tabs.length], true);
+      });
+    });
+    const init = () => place(tabs.find((t) => t.getAttribute('aria-selected') === 'true')!);
+    init(); document.fonts?.ready.then(init); window.addEventListener('resize', init);
+  });
+
+  // Film control
+  const film = document.querySelector<HTMLVideoElement>('[data-film]');
+  const fbtn = document.querySelector<HTMLButtonElement>('[data-film-btn]');
+  if (film && fbtn) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const sync = () => {
+      const paused = film.paused;
+      fbtn.setAttribute('aria-pressed', String(paused));
+      fbtn.querySelector<HTMLElement>('[data-ico-pause]')!.hidden = paused;
+      fbtn.querySelector<HTMLElement>('[data-ico-play]')!.hidden = !paused;
+      fbtn.querySelector<HTMLElement>('[data-film-label]')!.textContent = paused ? 'Spill av filmen' : 'Stopp filmen';
+    };
+    if (reduce) film.pause();
+    film.addEventListener('play', sync); film.addEventListener('pause', sync);
+    fbtn.addEventListener('click', () => (film.paused ? film.play() : film.pause()));
+    sync();
+  }
+
+  // Counters
+  const counters = document.querySelectorAll<HTMLElement>('[data-count]');
+  const cio = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    const el = e.target as HTMLElement; cio.unobserve(el);
+    const to = Number(el.dataset.count); const from = el.hasAttribute('data-plain') ? to - 11 : 0;
+    const t0 = performance.now(); const dur = 1400;
+    const tick = (t: number) => {
+      const p = Math.min(1, (t - t0) / dur); const v = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)));
+      el.textContent = String(v); if (p < 1) requestAnimationFrame(tick);
+    };
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(tick);
+  }), { threshold: 0.6 });
+  counters.forEach((c) => cio.observe(c));
+
+  // Services index: hover/focus swaps photo (desktop), tap expands (mobile)
+  const svc = document.querySelector<HTMLElement>('[data-svc]');
+  if (svc) {
+    const rows = [...svc.querySelectorAll<HTMLElement>('[data-svc-row]')];
+    const imgs = [...svc.querySelectorAll<HTMLElement>('[data-svc-img]')];
+    const cap = svc.querySelector<HTMLElement>('[data-svc-cap]')!;
+    const set = (i: number) => {
+      rows.forEach((r, j) => r.classList.toggle('is-on', i === j));
+      imgs.forEach((m, j) => m.classList.toggle('is-on', i === j));
+      cap.textContent = rows[i].querySelector('.svc__name')!.textContent;
+    };
+    const desktop = matchMedia('(min-width: 1025px)');
+    rows.forEach((r, i) => {
+      r.addEventListener('mouseenter', () => desktop.matches && set(i));
+      r.addEventListener('focus', () => set(i));
+      r.addEventListener('click', (e) => {
+        if (!desktop.matches && !r.classList.contains('is-on')) { e.preventDefault(); set(i); }
+      });
+    });
+  }
+
+  // Doc rows stagger
+  document.querySelectorAll<HTMLElement>('[data-doc]').forEach((doc) => {
+    doc.querySelectorAll<HTMLElement>('.doc__rows div').forEach((d, i) => d.style.setProperty('--d', String(i)));
+  });
+
+  // Steps progress tied to scroll
+  const stepsEl = document.querySelector<HTMLElement>('[data-steps]');
+  if (stepsEl) {
+    const fill = stepsEl.querySelector<HTMLElement>('[data-steps-fill]')!;
+    const steps = [...stepsEl.querySelectorAll<HTMLElement>('[data-step]')];
+    const upd = () => {
+      const r = stepsEl.getBoundingClientRect(); const vh = innerHeight;
+      const p = Math.max(0, Math.min(1, (vh * 0.85 - r.top) / (vh * 0.55)));
+      fill.style.setProperty('--p', String(p));
+      steps.forEach((s, i) => s.classList.toggle('is-done', p >= (i === 0 ? 0.02 : i / (steps.length - 1)) - 0.001));
+    };
+    addEventListener('scroll', () => requestAnimationFrame(upd), { passive: true }); upd();
+  }
+
+  // Areas: hover/focus expands
+  const areas = [...document.querySelectorAll<HTMLElement>('[data-area]')];
+  areas.forEach((a) => {
+    const on = () => areas.forEach((x) => x.classList.toggle('is-on', x === a));
+    a.addEventListener('mouseenter', on); a.addEventListener('focus', on);
+  });
+</script>

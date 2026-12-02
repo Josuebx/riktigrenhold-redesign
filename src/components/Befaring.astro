@@ -1,0 +1,148 @@
+---
+import Icon from './Icon.astro';
+import { contact } from '../data/site';
+interface Props { num?: string }
+const { num = '07' } = Astro.props;
+const types = ['Bedrift', 'Borettslag og sameie', 'Barnehage og skole', 'Privat / flyttevask'];
+---
+<section class="bf section section--mist" id="befaring" aria-labelledby="bf-h">
+  <div class="wrap bf__grid">
+    <div class="bf__intro" data-reveal>
+      <span class="label">{num && <span class="n">{num}</span>} Gratis befaring</span>
+      <h2 id="bf-h" class="h2">Fortell oss kort om bygget.</h2>
+      <p class="lead">Vi tar kontakt for å avtale tid. Befaringen er gratis og forplikter dere ikke til noe.</p>
+      <ul class="bf__facts">
+        <li><span class="check"><Icon name="check" /></span> Skriftlig tilbud med innhold, hyppighet og pris</li>
+        <li><span class="check"><Icon name="check" /></span> Fast renholder og fast kontaktperson</li>
+        <li><span class="check"><Icon name="check" /></span> Kvalitetskontroll minst én gang i måneden</li>
+      </ul>
+      <div class="bf__call">
+        <p>Haster det?</p>
+        <a href={contact.phoneHref} class="bf__phone"><Icon name="phone" /> {contact.phone}</a>
+        <p class="muted">{contact.hours}</p>
+      </div>
+    </div>
+
+    <form class="bf__form" data-form novalidate data-reveal style="--i:1">
+      <fieldset class="bf__types">
+        <legend>Hva gjelder det?</legend>
+        <div class="seg">
+          {types.map((t, i) => (
+            <label class="seg__opt">
+              <input type="radio" name="type" value={t} checked={i === 0} />
+              <span>{t}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div class="bf__row">
+        <div class="field">
+          <label for="f-navn">Navn</label>
+          <input id="f-navn" name="navn" autocomplete="name" required />
+          <p class="field__err">Skriv inn navnet ditt.</p>
+        </div>
+        <div class="field">
+          <label for="f-firma">Firma <span>(valgfritt)</span></label>
+          <input id="f-firma" name="firma" autocomplete="organization" />
+        </div>
+      </div>
+      <div class="bf__row">
+        <div class="field">
+          <label for="f-tlf">Telefon</label>
+          <input id="f-tlf" name="telefon" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9 +]{8,}" />
+          <p class="field__err">Skriv inn et gyldig telefonnummer.</p>
+        </div>
+        <div class="field">
+          <label for="f-epost">E-post</label>
+          <input id="f-epost" name="epost" type="email" autocomplete="email" required />
+          <p class="field__err">Skriv inn en gyldig e-postadresse.</p>
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-msg">Hva skal vaskes? <span>(valgfritt)</span></label>
+        <textarea id="f-msg" name="melding" rows="4" placeholder="F.eks. kontor på 400 m², to etasjer, vask tre dager i uken"></textarea>
+      </div>
+      <button class="btn bf__submit" type="submit">Bestill gratis befaring <Icon name="arrow" /></button>
+      <p class="bf__note">Vi bruker opplysningene bare til å svare deg.</p>
+      <div class="bf__done" data-done hidden tabindex="-1">
+        <span class="check check--lg"><Icon name="check" /></span>
+        <div>
+          <strong>Takk! Forespørselen er mottatt.</strong>
+          <p>Vi ringer deg for å avtale tid for befaring. (Demo – skjemaet sender ikke data.)</p>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+  .bf__grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(40px, 6vw, 96px); align-items: start; }
+  .bf__intro .h2 { margin: 18px 0 18px; }
+  .bf__facts { margin: 32px 0; display: grid; gap: 14px; }
+  .bf__facts li { display: flex; gap: 12px; align-items: center; color: var(--navy); font-weight: 500; }
+  .bf__call { padding-top: 28px; border-top: 1px solid var(--rule); }
+  .bf__call p:first-child { color: var(--navy); font-weight: 600; }
+  .bf__phone { display: inline-flex; align-items: center; gap: 12px; margin: 4px 0; font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.375rem); font-weight: 500; color: var(--navy); text-decoration: none; font-variant-numeric: tabular-nums; letter-spacing: -.01em; transition: color var(--dur-md) var(--ease); }
+  .bf__phone :global(svg) { width: 28px; height: 28px; color: var(--green); }
+  .bf__phone:hover { color: var(--blue); }
+
+  .bf__form { position: relative; background: #fff; border: 1px solid var(--rule); border-radius: var(--r-md); padding: clamp(24px, 3.4vw, 44px); display: grid; gap: 20px; }
+  .bf__types { border: 0; padding: 0; margin: 0; }
+  .bf__types legend { font-weight: 600; color: var(--navy); margin-bottom: 10px; padding: 0; }
+  .seg { display: flex; flex-wrap: wrap; gap: 8px; }
+  .seg__opt { position: relative; }
+  .seg__opt input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .seg__opt span { display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border: 1px solid var(--rule); border-radius: 999px; font-size: var(--fs-small); color: var(--navy); font-weight: 500; transition: all var(--dur-md) var(--ease); }
+  .seg__opt:hover span { border-color: var(--navy); }
+  .seg__opt input:checked + span { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .seg__opt input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .bf__row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .field label { display: block; font-weight: 600; color: var(--navy); margin-bottom: 8px; font-size: var(--fs-small); }
+  .field label span { font-weight: 400; color: var(--ink-soft); }
+  .field input, .field textarea {
+    width: 100%; min-height: 52px; padding: 12px 14px; font: inherit; color: var(--ink);
+    border: 1px solid var(--field-edge); border-radius: var(--r-sm); background: #fff;
+    transition: border-color var(--dur-md) var(--ease), box-shadow var(--dur-md) var(--ease);
+  }
+  .field textarea { resize: vertical; min-height: 120px; }
+  .field input:hover, .field textarea:hover { border-color: var(--navy); }
+  .field input:focus, .field textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(21,89,165,.18); }
+  .field__err { display: none; margin-top: 6px; font-size: var(--fs-micro); color: #b3261e; }
+  .field.is-invalid input { border-color: #b3261e; }
+  .field.is-invalid .field__err { display: block; }
+  .field.is-valid input { border-color: var(--green); }
+  .bf__submit { width: 100%; }
+  .bf__note { font-size: var(--fs-micro); text-align: center; }
+  .bf__done { position: absolute; inset: 0; background: #fff; border-radius: var(--r-md); display: flex; align-items: center; justify-content: center; gap: 18px; padding: 40px; text-align: left; animation: done .5s var(--ease); }
+  .bf__done[hidden] { display: none; }
+  .bf__done strong { display: block; color: var(--navy); font-size: 1.375rem; font-weight: 500; margin-bottom: 6px; }
+  .check--lg { width: 52px; height: 52px; } .check--lg :global(svg) { width: 24px; height: 24px; }
+  @keyframes done { from { opacity: 0; transform: scale(.98); } }
+  @media (max-width: 900px) { .bf__grid { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .bf__row { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-form]').forEach((form) => {
+    const fields = [...form.querySelectorAll<HTMLInputElement>('input[required]')];
+    const check = (inp: HTMLInputElement) => {
+      const f = inp.closest('.field')!;
+      const ok = inp.checkValidity() && inp.value.trim() !== '';
+      f.classList.toggle('is-invalid', !ok);
+      f.classList.toggle('is-valid', ok);
+      inp.setAttribute('aria-invalid', String(!ok));
+      return ok;
+    };
+    fields.forEach((inp) => {
+      inp.addEventListener('blur', () => { if (inp.value) check(inp); });
+      inp.addEventListener('input', () => { if (inp.closest('.field')!.classList.contains('is-invalid')) check(inp); });
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const bad = fields.filter((i) => !check(i));
+      if (bad.length) { bad[0].focus(); return; }
+      const done = form.querySelector<HTMLElement>('[data-done]')!;
+      done.hidden = false; done.focus();
+    });
+  });
+</script>

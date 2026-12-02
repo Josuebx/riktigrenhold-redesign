@@ -1,0 +1,63 @@
+---
+import Icon from './Icon.astro';
+import { services, omrader, contact } from '../data/site';
+---
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr__top">
+      <div class="ftr__brand">
+        <img src="/brand/riktig-logo-white.png" width="158" height="43" alt="Riktig Renhold" loading="lazy" />
+        <p>Godkjent renholdsvirksomhet med kontor i Drammen, siden 2015.</p>
+        <ul class="ftr__contact">
+          <li><Icon name="pin" /> {contact.street}, {contact.city}</li>
+          <li><Icon name="phone" /> <a href={contact.phoneHref}>{contact.phone}</a></li>
+          <li><Icon name="mail" /> <a href={`mailto:${contact.email}`}>{contact.email}</a></li>
+          <li><Icon name="clock" /> {contact.hours}</li>
+        </ul>
+      </div>
+      <div class="ftr__col">
+        <p class="ftr__h">Tjenester</p>
+        <ul>{services.map((s) => <li><a href={`/tjenester/#${s.id}`}>{s.name}</a></li>)}</ul>
+      </div>
+      <div class="ftr__col">
+        <p class="ftr__h">Områder</p>
+        <ul>{omrader.map((o) => <li><span>{o.name}</span></li>)}</ul>
+      </div>
+      <div class="ftr__col">
+        <p class="ftr__h">Riktig Renhold</p>
+        <ul>
+          <li><a href="/om-oss/">Om oss</a></li>
+          <li><span>Jobb hos oss</span></li>
+          <li><span>Miljøfyrtårn</span></li>
+          <li><span>Spørsmål og svar</span></li>
+          <li><span>Blogg</span></li>
+          <li><span>Personvern</span></li>
+        </ul>
+        <img class="ftr__mft" src="/brand/miljofyrtarn.png" width="84" height="71" alt="Miljøfyrtårn-sertifisert" loading="lazy" />
+      </div>
+    </div>
+    <div class="ftr__bottom">
+      <span>© {new Date().getFullYear()} Riktig Renhold AS · Org.nr. {contact.orgnr}</span>
+      <span class="ftr__ok"><span class="check"><Icon name="check" /></span> Godkjent av Arbeidstilsynet</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .ftr { background: var(--navy); color: var(--on-navy-soft); padding: clamp(64px, 8vw, 104px) 0 28px; font-size: var(--fs-small); border-top: 4px solid var(--green); }
+  .ftr__top { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 48px; }
+  .ftr__brand img { width: 158px; height: auto; margin-bottom: 20px; }
+  .ftr__brand p { max-width: 30ch; color: #fff; font-size: 1.0625rem; line-height: 1.5; margin-bottom: 24px; }
+  .ftr__contact li { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+  .ftr__contact :global(svg) { width: 17px; height: 17px; color: #8fd07f; flex: none; }
+  .ftr a { color: #fff; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size var(--dur-md) var(--ease); }
+  .ftr a:hover { background-size: 100% 1px; }
+  .ftr__h { color: #fff; font-weight: 600; margin-bottom: 14px; letter-spacing: .01em; }
+  .ftr__col li { padding: 4px 0; }
+  .ftr__col span { color: var(--on-navy-soft); }
+  .ftr__mft { margin-top: 24px; background: #fff; padding: 8px; border-radius: var(--r-sm); width: 84px; height: auto; }
+  .ftr__bottom { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--on-navy-rule); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .ftr__ok { display: inline-flex; align-items: center; gap: 10px; color: #fff; }
+  @media (max-width: 900px) { .ftr__top { grid-template-columns: 1fr 1fr; } .ftr__brand { grid-column: 1 / -1; } }
+  @media (max-width: 520px) { .ftr__top { grid-template-columns: 1fr; } }
+</style>
